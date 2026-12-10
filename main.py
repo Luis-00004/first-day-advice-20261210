@@ -27,6 +27,8 @@ MAX_CHARS = 140
 def validate(line: str) -> None:
     if not line or line.strip() == "":
         raise ValueError("line must not be empty or whitespace only")
+    if line != line.strip():
+        raise ValueError("line must not have leading or trailing whitespace")
     if len(line) > MAX_CHARS:
         raise ValueError(f"line is {len(line)} chars, over the 140-char limit")
     if "\n" in line or "\r" in line:
@@ -61,6 +63,11 @@ def main(argv=None) -> int:
         on_disk = f.read()
     if on_disk != data:
         raise RuntimeError("verification failed: bytes on disk differ from LINE")
+    if len(on_disk) != EXPECTED_BYTES:
+        raise RuntimeError(
+            "verification failed: %d bytes on disk, expected %d"
+            % (len(on_disk), EXPECTED_BYTES)
+        )
     return 0
 
 
